@@ -25,9 +25,9 @@ export class LoginPage extends BasePage {
     await expect(this.loginButton).toBeEnabled();
   }
 
+  /** Logs in and checks it worked. */
   async login(username: string, password: string): Promise<void> {
-    await this.fillCredentials(username, password);
-    await this.loginButton.click();
+    await this.attemptLogin(username, password);
 
     // If the app was still loading, it can wipe the fields and ignore the
     // click. Retry once: type again and submit with Enter.
@@ -36,6 +36,20 @@ export class LoginPage extends BasePage {
       await this.passwordInput.press('Enter');
     }
     await expect(this.page, 'Login should leave the /auth page').not.toHaveURL(/\/auth/, { timeout: 20_000 });
+  }
+
+  /** Types the credentials and clicks Login, without expecting success. */
+  async attemptLogin(username: string, password: string): Promise<void> {
+    await this.fillCredentials(username, password);
+    await this.loginButton.click();
+  }
+
+  /** A rejected login keeps the user on the login page. */
+  async assertLoginRejected(): Promise<void> {
+    expect(await this.hasLeftLoginPage(10_000), 'Login should be refused').toBe(false);
+    await expect(this.page).toHaveURL(/\/auth/);
+    await expect(this.passwordInput).toBeVisible();
+    await expect(this.loginButton).toBeVisible();
   }
 
   private async fillCredentials(username: string, password: string): Promise<void> {

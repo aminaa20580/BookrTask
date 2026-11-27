@@ -1,35 +1,19 @@
-import { test } from '@playwright/test';
-import { HomePage } from '../pages/HomePage';
-import { LoginPage } from '../pages/LoginPage';
-import { DashboardPage } from '../pages/DashboardPage';
-import { CustomersPage } from '../pages/CustomersPage';
+import { test, goToLoginPage } from '../fixtures/pages';
 import { testData, getCredentials, buildUniqueCustomer } from '../utils/testData';
 
 test.describe('Bookr vendor - customers', () => {
-  test('sign in, add a new customer, then log out', async ({ page }) => {
-    const homePage = new HomePage(page);
-    const loginPage = new LoginPage(page);
-    const dashboard = new DashboardPage(page);
-    const customersPage = new CustomersPage(page);
-
-    const { urls, expected } = testData;
+  test('sign in, add a new customer, then log out', async ({ homePage, loginPage, dashboard, customersPage }) => {
     const credentials = getCredentials();
     const customer = buildUniqueCustomer();
 
-    await test.step('Open the home page', async () => {
-      await homePage.open(urls.home);
-      await homePage.assertLoaded(expected.homeTitle);
-    });
-
-    await test.step('Go to the login page via Sign in', async () => {
-      await homePage.clickSignIn();
-      await loginPage.assertLoaded();
+    await test.step('Open the home page and go to login via Sign in', async () => {
+      await goToLoginPage({ homePage, loginPage });
     });
 
     await test.step('Log in with valid credentials', async () => {
       await loginPage.login(credentials.username, credentials.password);
       await dashboard.closeLoginPopups();
-      await dashboard.assertLoggedIn(expected.businessName);
+      await dashboard.assertLoggedIn(testData.expected.businessName);
     });
 
     await test.step('Open Customers', async () => {

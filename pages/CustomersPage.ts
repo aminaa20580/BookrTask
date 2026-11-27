@@ -25,11 +25,16 @@ export class CustomersPage extends BasePage {
     }
   }
 
-  async addCustomer(customer: Customer): Promise<void> {
+  async openNewCustomerForm(): Promise<NewCustomerForm> {
     await this.addNewButton.click();
     await this.newCustomerForm.assertOpen();
-    await this.newCustomerForm.fill(customer);
-    await this.newCustomerForm.submit(customer);
+    return this.newCustomerForm;
+  }
+
+  async addCustomer(customer: Customer): Promise<void> {
+    const form = await this.openNewCustomerForm();
+    await form.fill(customer);
+    await form.submit(customer);
   }
 
   /**

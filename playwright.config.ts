@@ -12,6 +12,13 @@ export default defineConfig({
   testDir: './tests',
   timeout: 90_000,
   expect: { timeout: 15_000 },
+
+  // One test at a time: every test uses the same Bookr account.
+  workers: 1,
+  // On CI: retry once (live site, network hiccups) and block a stray test.only.
+  retries: process.env.CI ? 1 : 0,
+  forbidOnly: !!process.env.CI,
+
   reporter: [['list'], ['html', { open: 'never' }]],
 
   use: {

@@ -57,12 +57,11 @@ export class NewCustomerForm extends BasePage {
    * then checks the dialog closed.
    */
   async submit(customer: Customer): Promise<void> {
-    const createRequest = this.page.waitForResponse(
-      (res) => res.request().method() === 'POST' && /\/vendor\/customers\/?$/.test(new URL(res.url()).pathname),
-      { timeout: 20_000 },
-    );
+    const createRequest = this.waitForCreateRequest(20_000);
     await this.createButton.click();
     const response = await createRequest;
+    expect(response, 'Create should send a request to the server').not.toBeNull();
+    if (!response) return;
 
     const sent = response.request().postDataJSON();
     expect(sent.first_name, 'first name sent').toBe(customer.firstName);
@@ -72,6 +71,32 @@ export class NewCustomerForm extends BasePage {
     expect(response.ok(), `Create failed: HTTP ${response.status()} ${await response.text()}`).toBe(true);
 
     await expect(this.dialog, 'New Customer form should close after Create').toBeHidden();
+  }
+
+  /**
+   * Clicks Create and checks NO customer was created: either the form
+   * blocked it (no request sent) or the server refused it (error status).
+   * The form must stay open either way.
+   */
+  async submitExpectingRejection(): Promise<void> {
+    const createRequest = this.waitForCreateRequest(8_000);
+    await this.createButton.click();
+    const response = await createRequest;
+
+    if (response) {
+      expect(response.ok(), `Server should refuse this customer, got HTTP ${response.status()}`).toBe(false);
+    }
+    await expect(this.dialog, 'New Customer form should stay open').toBeVisible();
+  }
+
+  /** The POST that creates a customer, or null if none is sent in time. */
+  private waitForCreateRequest(timeoutMs: number) {
+    return this.page
+      .waitForResponse(
+        (res) => res.request().method() === 'POST' && /\/vendor\/customers\/?$/.test(new URL(res.url()).pathname),
+        { timeout: timeoutMs },
+      )
+      .catch(() => null);
   }
 
   private async selectCountry(country: string, dialCode: string): Promise<void> {
