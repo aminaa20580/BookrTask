@@ -1,0 +1,19 @@
+{
+  "urls": {
+    "home": "https://bookr.co/customers"
+  },
+  "newCustomer": {
+    "firstName": "Auto",
+    "lastName": "Tester",
+    "gender": "Male",
+    "country": "Bahrain",
+    "countryCode": "BH",
+    "dialCode": "+973",
+    "mobilePrefix": "33",
+    "mobileLength": 8
+  },
+  "expected": {
+    "homeTitle": "Bookr",
+    "businessName": "Bookr Demo"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "automationtask",
+  "version": "1.0.0",
+  "description": "Playwright E2E test: Bookr vendor - sign in, add customer, log out",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11"
+  }
+}
