@@ -1,11 +1,29 @@
 ﻿# Dependencies
 node_modules/
 
-# Playwright output
+# Playwright output (recreated on every run)
 test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+playwright/.auth/
 
-# Local secrets (login) - see .env.example
+# Secrets - keep the login local (see .env.example)
 .env
+.env.*
+!.env.example
+
+# Local tool settings (Claude Code, editors)
+.mcp.json
+.claude/
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
